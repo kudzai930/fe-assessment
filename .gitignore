@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.DS_Store
+
+# Confidential assessment material — do not publish
+Technical Assessment - AI Native Frontend Engineer.pdf
+*.pdf
