@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * shadcn variable layer, bridged to src/brand.css tokens so shadcn primitives
+ * inherit the Lula palette automatically. brand.css remains the source of truth.
+ */
+@layer base {
+  :root {
+    --background: 210 16% 97%;          /* #f5f7f9 — brand surface */
+    --foreground: 0 0% 10%;             /* #1a1a1a — brand text */
+
+    --card: 0 0% 100%;                  /* #ffffff — brand surface-white */
+    --card-foreground: 0 0% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+
+    --primary: 211 60% 14%;             /* #0F253B — brand primary */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 16% 93%;
+    --secondary-foreground: 211 60% 14%;
+
+    --muted: 210 16% 93%;
+    --muted-foreground: 0 0% 40%;       /* echoes brand text-muted */
+
+    --accent: 210 16% 93%;
+    --accent-foreground: 211 60% 14%;
+
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 90%;                 /* echoes brand border */
+    --input: 0 0% 90%;
+    --ring: 211 60% 14%;
+
+    --radius: 0.5rem;
+
+    /* Semantic signal palette shared by attention badges and score bars. */
+    --signal-urgent: 0 74% 42%;         /* red */
+    --signal-review: 38 92% 50%;        /* amber */
+    --signal-clean:  142 71% 35%;       /* green */
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
