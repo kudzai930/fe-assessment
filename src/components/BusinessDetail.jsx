@@ -4,6 +4,7 @@ import { useBusinessDetail } from '@/hooks/useBusinessDetail'
 import { DetailHeader } from './DetailHeader'
 import { ScoreSection } from './ScoreSection'
 import { ScoreBreakdown } from './ScoreBreakdown'
+import { FinancialSnapshot } from './FinancialSnapshot'
 
 export function BusinessDetail({ businessId }) {
   const { data: businesses } = useBusinesses()
@@ -40,6 +41,10 @@ export function BusinessDetail({ businessId }) {
       <ScoreBreakdown
         scoreItems={scoreItems.data}
         scoreItemsError={scoreItems.error}
+      />
+      <FinancialSnapshot
+        bankStatement={bankStatement.data}
+        bankStatementError={bankStatement.error}
       />
     </div>
   )
