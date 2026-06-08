@@ -1,6 +1,23 @@
 import React from 'react'
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  ReferenceLine,
+  LabelList,
+} from 'recharts'
 import { SectionError } from './SectionError'
-import { cn } from '@/lib/utils'
+
+const TONE_COLOR = {
+  urgent: 'hsl(var(--signal-urgent))',
+  review: 'hsl(var(--signal-review))',
+  clean: 'hsl(var(--signal-clean))',
+}
+
+const ROW_HEIGHT = 64
 
 export function ScoreBreakdown({ scoreItems, scoreItemsError, onRetry }) {
   return (
@@ -19,58 +36,121 @@ export function ScoreBreakdown({ scoreItems, scoreItemsError, onRetry }) {
           Category breakdown not yet available.
         </p>
       ) : (
-        <BreakdownRows scoreItems={scoreItems} />
+        <BreakdownChart scoreItems={scoreItems} />
       )}
     </section>
   )
 }
 
-function BreakdownRows({ scoreItems }) {
+function BreakdownChart({ scoreItems }) {
+  const data = scoreItems.map((item) => {
+    const score = Math.round(item.score)
+    return {
+      category: item.category,
+      score,
+      tone: scoreTone(score),
+      toneLabel: toneLabel(score),
+    }
+  })
+
   return (
-    <div className="divide-y divide-border/70">
-      {scoreItems.map((item) => (
-        <CategoryRow key={item.category} item={item} />
-      ))}
+    <div style={{ width: '100%', height: data.length * ROW_HEIGHT }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart
+          layout="vertical"
+          data={data}
+          margin={{ top: 4, right: 64, bottom: 4, left: 0 }}
+          barCategoryGap={28}
+        >
+          <XAxis type="number" domain={[0, 100]} hide />
+          <YAxis
+            type="category"
+            dataKey="category"
+            width={180}
+            tickLine={false}
+            axisLine={false}
+            interval={0}
+            tick={<CategoryTick data={data} />}
+          />
+          <ReferenceLine
+            x={50}
+            stroke="hsl(var(--border))"
+            strokeDasharray="2 3"
+          />
+          <Bar
+            dataKey="score"
+            barSize={6}
+            background={{ fill: 'hsl(var(--muted))' }}
+            isAnimationActive
+            animationDuration={500}
+          >
+            {data.map((entry, i) => (
+              <Cell key={i} fill={TONE_COLOR[entry.tone]} />
+            ))}
+            <LabelList dataKey="score" content={<ScoreLabel data={data} />} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
     </div>
   )
 }
 
-function CategoryRow({ item }) {
-  const score = Math.round(item.score)
-  const tone = scoreTone(score)
+function CategoryTick({ x, y, payload, data }) {
+  const item = data.find((d) => d.category === payload.value)
+  if (!item) return null
   return (
-    <div className="grid grid-cols-[1fr_minmax(160px,3fr)_60px] items-center gap-6 py-3">
-      <div className="flex flex-col">
-        <span className="font-display text-[15px] font-medium leading-tight text-primary">
-          {item.category}
-        </span>
-        <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-          {toneLabel(score)}
-        </span>
-      </div>
-
-      <div className="relative h-[6px] w-full bg-muted">
-        {/* threshold tick at 50 — the analyst's "below threshold" line */}
-        <div
-          className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-border"
-          style={{ left: '50%' }}
-          aria-hidden="true"
-        />
-        <div
-          className={cn('h-full transition-[width] duration-500', toneBgClass(tone))}
-          style={{ width: `${Math.max(2, Math.min(100, score))}%` }}
-        />
-      </div>
-
-      <span
-        className={cn(
-          'text-right font-display text-2xl font-medium tabular-nums leading-none',
-          toneTextClass(tone),
-        )}
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={-12}
+        y={-4}
+        textAnchor="end"
+        fill="hsl(var(--primary))"
+        style={{
+          fontFamily: 'var(--font-display)',
+          fontSize: 15,
+          fontWeight: 500,
+          letterSpacing: '-0.005em',
+        }}
       >
-        {score}
-      </span>
-    </div>
+        {item.category}
+      </text>
+      <text
+        x={-12}
+        y={12}
+        textAnchor="end"
+        fill="hsl(var(--muted-foreground))"
+        style={{
+          fontSize: 10,
+          letterSpacing: '0.18em',
+          textTransform: 'uppercase',
+          fontWeight: 600,
+        }}
+      >
+        {item.toneLabel}
+      </text>
+    </g>
+  )
+}
+
+function ScoreLabel({ x, y, width, height, index, data }) {
+  const item = data[index]
+  const fill = item ? TONE_COLOR[item.tone] : 'hsl(var(--muted-foreground))'
+  return (
+    <text
+      x={x + width + 12}
+      y={y + height / 2}
+      dominantBaseline="central"
+      textAnchor="start"
+      fill={fill}
+      style={{
+        fontFamily: 'var(--font-display)',
+        fontSize: 24,
+        fontWeight: 500,
+        fontVariantNumeric: 'tabular-nums lining-nums',
+      }}
+    >
+      {item?.score}
+    </text>
   )
 }
 
@@ -86,20 +166,4 @@ function toneLabel(score) {
   if (score < 65) return 'Adequate'
   if (score < 80) return 'Strong'
   return 'Excellent'
-}
-
-function toneBgClass(tone) {
-  switch (tone) {
-    case 'urgent': return 'bg-urgent'
-    case 'clean': return 'bg-clean'
-    default: return 'bg-review'
-  }
-}
-
-function toneTextClass(tone) {
-  switch (tone) {
-    case 'urgent': return 'text-urgent'
-    case 'clean': return 'text-clean'
-    default: return 'text-review'
-  }
 }
