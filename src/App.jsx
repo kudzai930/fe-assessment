@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { FileText } from 'lucide-react'
+import { BusinessList } from '@/components/BusinessList'
 
 export default function App() {
   const [selectedBusinessId, setSelectedBusinessId] = useState(null)
@@ -27,10 +28,10 @@ export default function App() {
               Businesses
             </h2>
           </div>
-          <div className="p-5 text-sm text-muted-foreground">
-            {/* Issue #6 will render the table here. */}
-            Business list loads here.
-          </div>
+          <BusinessList
+            selectedBusinessId={selectedBusinessId}
+            onSelect={setSelectedBusinessId}
+          />
         </section>
 
         <section

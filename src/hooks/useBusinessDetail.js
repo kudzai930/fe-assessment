@@ -6,6 +6,8 @@ import {
   getScoreItems,
 } from '@/api'
 
+export const businessDetailKey = (businessId) => ['business', businessId, 'detail']
+
 // Settles each downstream fetch independently so one failing endpoint
 // surfaces as a per-section error without taking the others down.
 function settle(promise) {
@@ -15,7 +17,7 @@ function settle(promise) {
   )
 }
 
-async function loadBusinessDetail(businessId) {
+export async function loadBusinessDetail(businessId) {
   const assessment = await getAssessmentByBusinessId(businessId)
   if (!assessment) {
     return {
@@ -37,7 +39,7 @@ async function loadBusinessDetail(businessId) {
 
 export function useBusinessDetail(businessId) {
   return useQuery({
-    queryKey: ['business', businessId, 'detail'],
+    queryKey: businessDetailKey(businessId),
     queryFn: () => loadBusinessDetail(businessId),
     enabled: businessId != null,
   })
