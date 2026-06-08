@@ -2,18 +2,19 @@ import React from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { SectionError } from './SectionError'
 import { cn } from '@/lib/utils'
 
 const SCORE_MIN = 300
 const SCORE_MAX = 850
 
-export function ScoreSection({ creditReport, creditReportError }) {
+export function ScoreSection({ creditReport, creditReportError, onRetry }) {
   return (
     <section className="border-b border-border p-6">
       <SectionTitle>Credit score</SectionTitle>
 
       {creditReportError ? (
-        <p className="text-sm text-destructive">Couldn't load credit report.</p>
+        <SectionError message="Couldn't load credit report." onRetry={onRetry} />
       ) : creditReport == null || creditReport.score == null ? (
         <p className="text-sm text-muted-foreground">
           Score not yet available — assessment in progress

@@ -2,9 +2,10 @@ import React from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { formatZAR } from '@/lib/format'
 import { computeMargin } from '@/lib/finance'
+import { SectionError } from './SectionError'
 import { cn } from '@/lib/utils'
 
-export function FinancialSnapshot({ bankStatement, bankStatementError }) {
+export function FinancialSnapshot({ bankStatement, bankStatementError, onRetry }) {
   return (
     <section className="p-6">
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
@@ -12,7 +13,7 @@ export function FinancialSnapshot({ bankStatement, bankStatementError }) {
       </h3>
 
       {bankStatementError ? (
-        <p className="text-sm text-destructive">Couldn't load bank statement.</p>
+        <SectionError message="Couldn't load bank statement." onRetry={onRetry} />
       ) : bankStatement == null || bankStatement.totalCredits == null ? (
         <p className="text-sm text-muted-foreground">
           Bank statement analysis not yet available

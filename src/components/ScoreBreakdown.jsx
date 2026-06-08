@@ -8,8 +8,9 @@ import {
   YAxis,
   LabelList,
 } from 'recharts'
+import { SectionError } from './SectionError'
 
-export function ScoreBreakdown({ scoreItems, scoreItemsError }) {
+export function ScoreBreakdown({ scoreItems, scoreItemsError, onRetry }) {
   return (
     <section className="border-b border-border p-6">
       <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
@@ -17,7 +18,7 @@ export function ScoreBreakdown({ scoreItems, scoreItemsError }) {
       </h3>
 
       {scoreItemsError ? (
-        <p className="text-sm text-destructive">Couldn't load category breakdown.</p>
+        <SectionError message="Couldn't load category breakdown." onRetry={onRetry} />
       ) : !Array.isArray(scoreItems) || scoreItems.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           Category breakdown not yet available
