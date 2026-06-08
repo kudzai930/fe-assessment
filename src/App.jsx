@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { FileText } from 'lucide-react'
 import { BusinessList } from '@/components/BusinessList'
+import { BusinessDetail } from '@/components/BusinessDetail'
 
 export default function App() {
   const [selectedBusinessId, setSelectedBusinessId] = useState(null)
@@ -41,10 +42,7 @@ export default function App() {
           {selectedBusinessId == null ? (
             <EmptyDetail />
           ) : (
-            <div className="p-6 text-sm text-muted-foreground">
-              {/* Issues #7–#10 will render header / score / breakdown / financial here. */}
-              Detail for business {selectedBusinessId} loads here.
-            </div>
+            <BusinessDetail businessId={selectedBusinessId} />
           )}
         </section>
       </main>
