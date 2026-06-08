@@ -1,80 +1,105 @@
 import React from 'react'
-import {
-  Bar,
-  BarChart,
-  Cell,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-  LabelList,
-} from 'recharts'
 import { SectionError } from './SectionError'
+import { cn } from '@/lib/utils'
 
 export function ScoreBreakdown({ scoreItems, scoreItemsError, onRetry }) {
   return (
-    <section className="border-b border-border p-6">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Score breakdown
-      </h3>
+    <section className="detail-section border-b border-border p-8" data-delay="2">
+      <div className="mb-5 flex items-baseline justify-between">
+        <p className="eyebrow">Score breakdown</p>
+        <span className="font-display text-[11px] italic text-muted-foreground">
+          Per category · 0 — 100
+        </span>
+      </div>
 
       {scoreItemsError ? (
         <SectionError message="Couldn't load category breakdown." onRetry={onRetry} />
       ) : !Array.isArray(scoreItems) || scoreItems.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          Category breakdown not yet available
+        <p className="font-display text-base italic text-muted-foreground">
+          Category breakdown not yet available.
         </p>
       ) : (
-        <BreakdownChart scoreItems={scoreItems} />
+        <BreakdownRows scoreItems={scoreItems} />
       )}
     </section>
   )
 }
 
-function BreakdownChart({ scoreItems }) {
-  // Recharts works with stable data; keep original order.
-  const data = scoreItems.map((item) => ({
-    category: item.category,
-    score: item.score,
-  }))
-
+function BreakdownRows({ scoreItems }) {
   return (
-    <div className="h-[200px] w-full">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart
-          data={data}
-          layout="vertical"
-          margin={{ top: 4, right: 36, bottom: 4, left: 0 }}
-          barCategoryGap={10}
-        >
-          <XAxis type="number" domain={[0, 100]} hide />
-          <YAxis
-            type="category"
-            dataKey="category"
-            width={140}
-            tick={{ fontSize: 12, fill: 'hsl(var(--foreground))' }}
-            tickLine={false}
-            axisLine={false}
-          />
-          <Bar dataKey="score" radius={[0, 4, 4, 0]} isAnimationActive={false}>
-            {data.map((entry, i) => (
-              <Cell key={i} fill={`hsl(var(${scoreBarVar(entry.score)}))`} />
-            ))}
-            <LabelList
-              dataKey="score"
-              position="right"
-              formatter={(v) => Math.round(v)}
-              fill="hsl(var(--foreground))"
-              style={{ fontSize: 12, fontWeight: 600 }}
-            />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="divide-y divide-border/70">
+      {scoreItems.map((item) => (
+        <CategoryRow key={item.category} item={item} />
+      ))}
     </div>
   )
 }
 
-function scoreBarVar(score) {
-  if (score < 40) return '--signal-urgent'
-  if (score > 65) return '--signal-clean'
-  return '--signal-review'
+function CategoryRow({ item }) {
+  const score = Math.round(item.score)
+  const tone = scoreTone(score)
+  return (
+    <div className="grid grid-cols-[1fr_minmax(160px,3fr)_60px] items-center gap-6 py-3">
+      <div className="flex flex-col">
+        <span className="font-display text-[15px] font-medium leading-tight text-primary">
+          {item.category}
+        </span>
+        <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+          {toneLabel(score)}
+        </span>
+      </div>
+
+      <div className="relative h-[6px] w-full bg-muted">
+        {/* threshold tick at 50 — the analyst's "below threshold" line */}
+        <div
+          className="absolute top-1/2 h-2 w-px -translate-y-1/2 bg-border"
+          style={{ left: '50%' }}
+          aria-hidden="true"
+        />
+        <div
+          className={cn('h-full transition-[width] duration-500', toneBgClass(tone))}
+          style={{ width: `${Math.max(2, Math.min(100, score))}%` }}
+        />
+      </div>
+
+      <span
+        className={cn(
+          'text-right font-display text-2xl font-medium tabular-nums leading-none',
+          toneTextClass(tone),
+        )}
+      >
+        {score}
+      </span>
+    </div>
+  )
+}
+
+function scoreTone(score) {
+  if (score < 40) return 'urgent'
+  if (score > 65) return 'clean'
+  return 'review'
+}
+
+function toneLabel(score) {
+  if (score < 40) return 'Below threshold'
+  if (score < 50) return 'Weak'
+  if (score < 65) return 'Adequate'
+  if (score < 80) return 'Strong'
+  return 'Excellent'
+}
+
+function toneBgClass(tone) {
+  switch (tone) {
+    case 'urgent': return 'bg-urgent'
+    case 'clean': return 'bg-clean'
+    default: return 'bg-review'
+  }
+}
+
+function toneTextClass(tone) {
+  switch (tone) {
+    case 'urgent': return 'text-urgent'
+    case 'clean': return 'text-clean'
+    default: return 'text-review'
+  }
 }

@@ -6,3 +6,7 @@ dist
 # Confidential assessment material — do not publish
 Technical Assessment - AI Native Frontend Engineer.pdf
 *.pdf
+
+# Playwright + dev verification artifacts (local only)
+.playwright-mcp/
+*.png

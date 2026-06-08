@@ -48,6 +48,7 @@ export default {
         urgent: 'hsl(var(--signal-urgent))',
         review: 'hsl(var(--signal-review))',
         clean: 'hsl(var(--signal-clean))',
+        gold: 'hsl(var(--accent-gold))',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -56,6 +57,7 @@ export default {
       },
       fontFamily: {
         sans: 'var(--font-sans)',
+        display: 'var(--font-display)',
       },
     },
   },

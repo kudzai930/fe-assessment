@@ -7,16 +7,17 @@ import { cn } from '@/lib/utils'
 
 export function FinancialSnapshot({ bankStatement, bankStatementError, onRetry }) {
   return (
-    <section className="p-6">
-      <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        Financial snapshot
-      </h3>
+    <section className="detail-section p-8" data-delay="3">
+      <div className="mb-5 flex items-baseline justify-between">
+        <p className="eyebrow">Financial snapshot</p>
+        <MonthsAnalysed bankStatement={bankStatement} />
+      </div>
 
       {bankStatementError ? (
         <SectionError message="Couldn't load bank statement." onRetry={onRetry} />
       ) : bankStatement == null || bankStatement.totalCredits == null ? (
-        <p className="text-sm text-muted-foreground">
-          Bank statement analysis not yet available
+        <p className="font-display text-base italic text-muted-foreground">
+          Bank statement analysis not yet available.
         </p>
       ) : (
         <SnapshotBody bankStatement={bankStatement} />
@@ -25,18 +26,27 @@ export function FinancialSnapshot({ bankStatement, bankStatementError, onRetry }
   )
 }
 
+function MonthsAnalysed({ bankStatement }) {
+  if (bankStatement == null || bankStatement.monthsAnalysed == null) return null
+  return (
+    <span className="font-display text-[11px] italic text-muted-foreground">
+      {bankStatement.monthsAnalysed} month{bankStatement.monthsAnalysed === 1 ? '' : 's'} analysed
+    </span>
+  )
+}
+
 function SnapshotBody({ bankStatement }) {
-  const { totalCredits, totalDebits, monthsAnalysed } = bankStatement
+  const { totalCredits, totalDebits } = bankStatement
   const margin = computeMargin(totalCredits, totalDebits)
   const isNegative = margin?.isNegative ?? false
 
   return (
-    <div className="space-y-4">
-      <dl className="grid grid-cols-3 gap-4">
-        <Stat label="Credits" value={formatZAR(totalCredits)} />
-        <Stat label="Debits" value={formatZAR(totalDebits)} />
+    <div className="space-y-7">
+      <dl className="grid grid-cols-3 divide-x divide-border">
+        <Stat label="Credits in" value={formatZAR(totalCredits)} />
+        <Stat label="Debits out" value={formatZAR(totalDebits)} />
         <Stat
-          label="Net flow"
+          label="Net cash flow"
           value={formatZAR(margin?.amount)}
           tone={isNegative ? 'urgent' : 'clean'}
           extra={margin && <MarginPct margin={margin} />}
@@ -48,55 +58,49 @@ function SnapshotBody({ bankStatement }) {
         totalDebits={totalDebits}
         isNegative={isNegative}
       />
-
-      {monthsAnalysed != null && (
-        <p className="text-xs text-muted-foreground">
-          {monthsAnalysed} month{monthsAnalysed === 1 ? '' : 's'} analysed
-        </p>
-      )}
     </div>
   )
 }
 
 function Stat({ label, value, tone, extra }) {
-  const toneClass =
-    tone === 'urgent' ? 'text-urgent' : tone === 'clean' ? 'text-foreground' : 'text-foreground'
+  const toneClass = tone === 'urgent' ? 'text-urgent' : 'text-primary'
   return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
-      <dd className={cn('mt-1 text-lg font-semibold tabular-nums', toneClass)}>
+    <div className="px-5 first:pl-0 last:pr-0">
+      <dt className="eyebrow">{label}</dt>
+      <dd className={cn('mt-2 font-display text-3xl font-medium tabular-nums leading-none tracking-tight', toneClass)}>
         {value}
       </dd>
-      {extra && <div className="mt-0.5">{extra}</div>}
+      {extra && <div className="mt-2">{extra}</div>}
     </div>
   )
 }
 
 function MarginPct({ margin }) {
   const Icon = margin.isNegative ? ArrowDown : ArrowUp
-  const pctText = `${(margin.pct * 100).toFixed(0)}%`
+  const pctText = `${(margin.pct * 100).toFixed(1)}%`
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 text-xs font-medium',
+        'inline-flex items-baseline gap-1 text-[12px] uppercase tracking-[0.14em]',
         margin.isNegative ? 'text-urgent' : 'text-clean',
       )}
     >
-      <Icon className="h-3 w-3" aria-hidden="true" />
-      {pctText} margin
+      <Icon className="h-3 w-3 translate-y-px" aria-hidden="true" />
+      <span className="font-display tabular-nums normal-case tracking-normal">{pctText}</span>
+      margin
     </span>
   )
 }
 
 function StackedFlowBar({ totalCredits, totalDebits, isNegative }) {
-  // Negative cash flow: render fully red — net flow portion is zero or negative,
-  // so a debits-vs-net split is misleading. PRD Further Notes locks this choice.
+  // Negative cash flow: render fully red. The PRD Further Notes lock this
+  // — a debits/net split is misleading when debits ≥ credits.
   if (isNegative) {
     return (
       <div className="space-y-2">
-        <div className="h-3 w-full overflow-hidden rounded-full bg-urgent" />
-        <p className="text-xs text-urgent">
-          Debits exceed credits — operating at a loss
+        <div className="h-1.5 w-full bg-urgent" />
+        <p className="font-display text-[13px] italic text-urgent">
+          Debits exceed credits — operating at a loss this period.
         </p>
       </div>
     )
@@ -107,9 +111,9 @@ function StackedFlowBar({ totalCredits, totalDebits, isNegative }) {
 
   return (
     <div className="space-y-2">
-      <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted">
+      <div className="flex h-1.5 w-full overflow-hidden">
         <div
-          className="h-full bg-muted-foreground/40"
+          className="h-full bg-muted-foreground/35"
           style={{ width: `${debitsPct}%` }}
           aria-label="Debits"
         />
@@ -119,9 +123,15 @@ function StackedFlowBar({ totalCredits, totalDebits, isNegative }) {
           aria-label="Net flow"
         />
       </div>
-      <div className="flex justify-between text-xs text-muted-foreground">
-        <span>Debits {formatZAR(totalDebits)}</span>
-        <span>Net {formatZAR(totalCredits - totalDebits)}</span>
+      <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="flex items-baseline gap-1.5">
+          <span className="inline-block h-1.5 w-1.5 bg-muted-foreground/35" aria-hidden="true" />
+          Debits {formatZAR(totalDebits)}
+        </span>
+        <span className="flex items-baseline gap-1.5">
+          <span className="inline-block h-1.5 w-1.5 bg-clean" aria-hidden="true" />
+          Net {formatZAR(totalCredits - totalDebits)}
+        </span>
       </div>
     </div>
   )

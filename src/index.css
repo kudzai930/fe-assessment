@@ -5,48 +5,82 @@
 /*
  * shadcn variable layer, bridged to src/brand.css tokens so shadcn primitives
  * inherit the Lula palette automatically. brand.css remains the source of truth.
+ *
+ * The signal palette here points at publication-grade hues
+ * (oxblood / aged mustard / forest) — refined for an analyst tool rather
+ * than the candy reds and greens of a typical admin dashboard.
  */
 @layer base {
   :root {
     --background: 210 16% 97%;          /* #f5f7f9 — brand surface */
-    --foreground: 0 0% 10%;             /* #1a1a1a — brand text */
+    --foreground: 210 28% 11%;          /* deeper ink, paired with serif */
 
     --card: 0 0% 100%;                  /* #ffffff — brand surface-white */
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 210 28% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
+    --popover-foreground: 210 28% 11%;
 
     --primary: 211 60% 14%;             /* #0F253B — brand primary */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 16% 93%;
+    --secondary: 36 22% 92%;
     --secondary-foreground: 211 60% 14%;
 
-    --muted: 210 16% 93%;
-    --muted-foreground: 0 0% 40%;       /* echoes brand text-muted */
+    --muted: 40 16% 94%;
+    --muted-foreground: 40 6% 36%;      /* warm gray, not flat */
 
-    --accent: 210 16% 93%;
+    --accent: 40 30% 86%;
     --accent-foreground: 211 60% 14%;
 
-    --destructive: 0 74% 42%;
+    --destructive: 5 70% 32%;           /* oxblood */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;                 /* echoes brand border */
-    --input: 0 0% 90%;
+    --border: 39 19% 88%;               /* warm hairline */
+    --input: 39 19% 88%;
     --ring: 211 60% 14%;
 
-    --radius: 0.5rem;
+    --radius: 0.25rem;                  /* tighter — analyst, not chat-app */
 
-    /* Semantic signal palette shared by attention badges and score bars. */
-    --signal-urgent: 0 74% 42%;         /* red */
-    --signal-review: 38 92% 50%;        /* amber */
-    --signal-clean:  142 71% 35%;       /* green */
+    /* Publication-grade signal palette (matches brand.css extension). */
+    --signal-urgent: 4 70% 32%;         /* #8c1d18 — oxblood */
+    --signal-review: 38 79% 37%;        /* #a87413 — aged mustard */
+    --signal-clean:  140 48% 23%;       /* #1e5630 — forest */
+
+    /* Editorial accent for hairline rules under the header band. */
+    --accent-gold: 40 47% 60%;          /* #c9a96a */
   }
 }
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'ss01', 'cv01';
+  }
+
+  /* Section eyebrow style — used across all section titles in the detail panel */
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground;
   }
 }
+
+/* Fade + lift entrance for detail-panel sections. */
+@keyframes detail-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.detail-section {
+  animation: detail-rise 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.detail-section[data-delay='1'] { animation-delay: 60ms; }
+.detail-section[data-delay='2'] { animation-delay: 120ms; }
+.detail-section[data-delay='3'] { animation-delay: 180ms; }
+.detail-section[data-delay='4'] { animation-delay: 240ms; }

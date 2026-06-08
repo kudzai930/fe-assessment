@@ -1,8 +1,14 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT@9..144,300..800,0..50&display=swap');
 
-/* Brand font is Proxima Nova. Montserrat is the closest available substitute. */
+/*
+ * Brand font is Proxima Nova. Montserrat is the closest available substitute.
+ * Fraunces is layered on as the display face for editorial moments — score
+ * numbers, headlines, eyebrow labels. Two-font system: refined serif for
+ * narrative weight, geometric sans for UI scaffolding.
+ */
 
 :root {
+  /* Brand primitives — original values preserved */
   --color-primary: #0F253B;
   --color-primary-light: #1a3a54;
   --color-surface: #f5f7f9;
@@ -11,6 +17,21 @@
   --color-text-muted: rgba(0, 0, 0, 0.5);
   --color-border: rgba(0, 0, 0, 0.1);
   --font-sans: 'Proxima Nova', 'Montserrat', system-ui, sans-serif;
+
+  /* Editorial extensions for the dashboard */
+  --font-display: 'Fraunces', 'Source Serif Pro', 'Georgia', serif;
+
+  /* Publication-grade signal palette (replaces bright UI reds/oranges/greens) */
+  --signal-urgent-hex:  #8c1d18;   /* oxblood */
+  --signal-review-hex:  #a87413;   /* aged mustard */
+  --signal-clean-hex:   #1e5630;   /* forest */
+
+  /* Warm hairline + muted rule for editorial cards */
+  --color-rule: #e6e4dc;
+  --color-ink-soft: rgba(15, 37, 59, 0.65);
+
+  /* Accent hairline under the navy header — quietly distinguished */
+  --color-accent: #c9a96a;
 }
 
 * {
@@ -23,4 +44,18 @@ body {
   font-family: var(--font-sans);
   background: var(--color-surface);
   color: var(--color-text);
+  font-feature-settings: 'ss01', 'cv01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Numbers should always be tabular wherever they appear. */
+.tabular-nums,
+.font-display {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
 }
