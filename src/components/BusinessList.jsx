@@ -51,16 +51,16 @@ export function BusinessList({ selectedBusinessId, onSelect }) {
               onClick={() => onSelect(business.id)}
               data-state={isSelected ? 'selected' : undefined}
               className={cn(
-                'group cursor-pointer border-b border-border/60 transition-colors',
-                'hover:bg-accent/40',
-                isSelected && 'bg-accent/60 hover:bg-accent/60',
+                'group cursor-pointer border-b border-border/50 transition-colors',
+                'hover:bg-accent/30',
+                isSelected && 'bg-gold/[0.07] hover:bg-gold/[0.08]',
               )}
             >
               <TableCell
                 className={cn(
                   'py-5 pl-5',
                   'border-l-[3px]',
-                  isSelected ? 'border-l-primary' : 'border-l-transparent',
+                  isSelected ? 'border-l-gold' : 'border-l-transparent',
                 )}
               >
                 <div className="flex items-baseline gap-3">

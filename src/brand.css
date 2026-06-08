@@ -5,33 +5,49 @@
  * Fraunces is layered on as the display face for editorial moments — score
  * numbers, headlines, eyebrow labels. Two-font system: refined serif for
  * narrative weight, geometric sans for UI scaffolding.
+ *
+ * Visual language: private-bank editorial. Warm ivory paper, deep navy ink,
+ * brushed-gold hairlines. Cards float above the page with a soft warm shadow.
  */
 
 :root {
-  /* Brand primitives — original values preserved */
-  --color-primary: #0F253B;
+  /* Brand primitives — richer, warmer */
+  --color-primary: #0B1F33;            /* deeper navy ink */
   --color-primary-light: #1a3a54;
-  --color-surface: #f5f7f9;
-  --color-surface-white: #ffffff;
-  --color-text: #1a1a1a;
-  --color-text-muted: rgba(0, 0, 0, 0.5);
-  --color-border: rgba(0, 0, 0, 0.1);
-  --font-sans: 'Proxima Nova', 'Montserrat', system-ui, sans-serif;
+  --color-primary-deep: #061525;       /* darkest navy for header gradient base */
 
-  /* Editorial extensions for the dashboard */
+  --color-surface: #f4efe4;            /* warm ivory paper */
+  --color-surface-warm: #efe8d7;       /* slightly deeper warm tone */
+  --color-surface-white: #fbfaf6;      /* card surface — paper-white, not stark */
+
+  --color-text: #11131a;               /* near-black ink */
+  --color-text-muted: rgba(11, 31, 51, 0.58);
+  --color-border: rgba(11, 31, 51, 0.10);
+
+  --font-sans: 'Proxima Nova', 'Montserrat', system-ui, sans-serif;
   --font-display: 'Fraunces', 'Source Serif Pro', 'Georgia', serif;
 
-  /* Publication-grade signal palette (replaces bright UI reds/oranges/greens) */
-  --signal-urgent-hex:  #8c1d18;   /* oxblood */
-  --signal-review-hex:  #a87413;   /* aged mustard */
-  --signal-clean-hex:   #1e5630;   /* forest */
+  /* Publication-grade signal palette */
+  --signal-urgent-hex:  #8c1d18;       /* oxblood */
+  --signal-review-hex:  #a87413;       /* aged mustard */
+  --signal-clean-hex:   #1e5630;       /* forest */
 
   /* Warm hairline + muted rule for editorial cards */
-  --color-rule: #e6e4dc;
-  --color-ink-soft: rgba(15, 37, 59, 0.65);
+  --color-rule: #d8d2c1;
+  --color-ink-soft: rgba(11, 31, 51, 0.62);
 
-  /* Accent hairline under the navy header — quietly distinguished */
+  /* Brushed-gold accent — used as hairline, eyebrow dot, selected indicator */
   --color-accent: #c9a96a;
+  --color-accent-bright: #d8b97a;
+  --color-accent-deep: #9a7d40;
+
+  /* Premium shadows — warm-tinted, layered */
+  --shadow-card: 0 1px 2px rgba(11, 31, 51, 0.04),
+                 0 8px 24px -12px rgba(11, 31, 51, 0.08),
+                 0 24px 64px -32px rgba(11, 31, 51, 0.10);
+  --shadow-card-strong: 0 1px 2px rgba(11, 31, 51, 0.05),
+                         0 12px 32px -12px rgba(11, 31, 51, 0.12),
+                         0 32px 80px -32px rgba(11, 31, 51, 0.14);
 }
 
 * {
@@ -47,6 +63,7 @@ body {
   font-feature-settings: 'ss01', 'cv01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* Numbers should always be tabular wherever they appear. */
@@ -58,4 +75,5 @@ body {
 .font-display {
   font-family: var(--font-display);
   font-optical-sizing: auto;
+  letter-spacing: -0.005em;
 }

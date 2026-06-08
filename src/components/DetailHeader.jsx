@@ -16,6 +16,7 @@ export function DetailHeader({ business, assessment, creditReport, bankStatement
           <h2 className="mt-2 font-display text-[40px] font-medium leading-[1.05] tracking-tight text-primary">
             {business?.name}
           </h2>
+          <span className="mt-3 block h-px w-10 bg-gold/70" aria-hidden="true" />
           <p className="mt-3 flex items-center gap-3 text-sm text-muted-foreground">
             <span className="font-mono text-[12px] tracking-wider">{business?.registrationNumber}</span>
             <span className="h-px w-6 bg-border" aria-hidden="true" />

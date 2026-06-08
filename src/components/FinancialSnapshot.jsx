@@ -66,7 +66,7 @@ function Stat({ label, value, tone, extra }) {
   const toneClass = tone === 'urgent' ? 'text-urgent' : 'text-primary'
   return (
     <div className="px-5 first:pl-0 last:pr-0">
-      <dt className="eyebrow">{label}</dt>
+      <dt className="eyebrow no-dot">{label}</dt>
       <dd className={cn('mt-2 font-display text-3xl font-medium tabular-nums leading-none tracking-tight', toneClass)}>
         {value}
       </dd>

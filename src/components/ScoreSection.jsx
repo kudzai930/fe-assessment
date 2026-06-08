@@ -46,7 +46,7 @@ function ScoreBody({ creditReport }) {
             {score}
           </div>
           <div className="flex flex-col gap-1 pb-2">
-            <span className="eyebrow">Risk band</span>
+            <span className="eyebrow no-dot">Risk band</span>
             <span
               className={cn(
                 'font-display text-2xl font-medium leading-tight tracking-tight',
@@ -84,7 +84,7 @@ function RangeReadout({ score }) {
   const pct = ((score - SCORE_MIN) / (SCORE_MAX - SCORE_MIN)) * 100
   return (
     <div className="text-right">
-      <p className="eyebrow">Percentile in range</p>
+      <p className="eyebrow no-dot">Percentile in range</p>
       <p className="font-display text-2xl font-light tabular-nums text-foreground/80">
         {Math.round(pct)}<span className="text-base text-muted-foreground">%</span>
       </p>
